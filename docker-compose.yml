@@ -26,6 +26,7 @@ x-airflow-common: &airflow-common
     - ./src:/opt/airflow/src
     - ./tests:/opt/airflow/tests
     - ./sample_data:/opt/airflow/sample_data
+    - ./sql:/opt/airflow/sql:ro
     - airflow-logs:/opt/airflow/logs
   depends_on:
     postgres-airflow:
