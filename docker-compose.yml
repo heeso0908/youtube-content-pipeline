@@ -1,5 +1,8 @@
 x-airflow-common: &airflow-common
+  # 세 서비스(airflow-init/webserver/scheduler)가 동일하게 빌드된 단일 이미지를
+  # 공유하도록 명시적으로 태그를 부여한다. (서로 다른 이미지 환경 사용 방지)
   build: .
+  image: youtube-airflow:2.9.3
   environment: &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -14,10 +17,15 @@ x-airflow-common: &airflow-common
     DWH_DB_NAME: dwh
     DWH_DB_USER: dwh
     DWH_DB_PASSWORD: dwh
+    # 신규 src/ 모듈과 tests/ 를 import 가능하게 함 (파이프라인 서비스 구성 변경 아님)
+    PYTHONPATH: /opt/airflow
   volumes:
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
     - ./data:/opt/airflow/data
+    - ./src:/opt/airflow/src
+    - ./tests:/opt/airflow/tests
+    - ./sample_data:/opt/airflow/sample_data
     - airflow-logs:/opt/airflow/logs
   depends_on:
     postgres-airflow:
