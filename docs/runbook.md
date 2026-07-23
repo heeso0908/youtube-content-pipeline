@@ -42,6 +42,16 @@ docker compose run --rm --no-deps --entrypoint python airflow-scheduler `
 
 ## AWS ↔ Snowflake 신뢰 관계 설정 (10단계)
 
+> **순서 주의(닭-달걀 관계)**: Storage Integration 은 `STORAGE_AWS_ROLE_ARN`(AWS Role ARN)을
+> 필요로 하고, AWS Role 의 Trust Policy 는 Integration 의 `EXTERNAL_ID` 를 필요로 한다.
+> 권장 방식: **IAM Role 이름을 먼저 정한다**(ARN = `arn:aws:iam::<AWS_ACCOUNT_ID>:role/<ROLE_NAME>`).
+> AWS 계정 ID 와 역할 이름을 알면 Role 을 실제로 만들기 전에도 ARN 을 확정할 수 있으므로,
+> 그 ARN 으로 Integration 을 만든 뒤(2단계) → `DESC INTEGRATION`(3단계)로 EXTERNAL_ID 를 얻어
+> → 같은 이름으로 IAM Role/Trust 를 만든다(5~7단계). ARN 을 나중에 바꿔야 하면
+> `ALTER STORAGE INTEGRATION ... SET STORAGE_AWS_ROLE_ARN='...'` 로 갱신한다.
+> (SYSADMIN 이 스테이지를 만들 수 있도록 Integration USAGE 를 SYSADMIN 에 부여하는 것은
+>  `sql/04` 에 포함되어 있다.)
+
 ### 1. S3 버킷 및 prefix 확인
 - 버킷: `s3://<S3_BUCKET>/`
 - raw prefix: `<S3_RAW_PREFIX>` (기본 `raw/youtube/video_stats`)

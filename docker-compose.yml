@@ -3,6 +3,10 @@ x-airflow-common: &airflow-common
   # 공유하도록 명시적으로 태그를 부여한다. (서로 다른 이미지 환경 사용 방지)
   build: .
   image: youtube-airflow:2.9.3
+  # .env 값(SNOWFLAKE_*, AWS_*, S3_*, YOUTUBE_*)을 컨테이너 환경으로 주입.
+  # cloud 모드(실제 적재/수집)에서 로더·클라이언트가 os.getenv 로 읽는다.
+  env_file:
+    - .env
   environment: &airflow-common-env
     AIRFLOW__CORE__EXECUTOR: LocalExecutor
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://airflow:airflow@postgres-airflow/airflow
@@ -19,6 +23,22 @@ x-airflow-common: &airflow-common
     DWH_DB_PASSWORD: dwh
     # 신규 src/ 모듈과 tests/ 를 import 가능하게 함 (파이프라인 서비스 구성 변경 아님)
     PYTHONPATH: /opt/airflow
+    # cloud 모드용 값들을 compose 의 ${VAR} 치환으로 명시 전달(견고한 .env 파서 사용).
+    # env_file 파싱이 특정 줄에서 멈추는 문제를 우회한다. 값은 .env 에서 읽는다.
+    SNOWFLAKE_ACCOUNT: ${SNOWFLAKE_ACCOUNT:-}
+    SNOWFLAKE_USER: ${SNOWFLAKE_USER:-}
+    SNOWFLAKE_PASSWORD: ${SNOWFLAKE_PASSWORD:-}
+    SNOWFLAKE_ROLE: ${SNOWFLAKE_ROLE:-}
+    SNOWFLAKE_WAREHOUSE: ${SNOWFLAKE_WAREHOUSE:-}
+    SNOWFLAKE_DATABASE: ${SNOWFLAKE_DATABASE:-}
+    SNOWFLAKE_RAW_SCHEMA: ${SNOWFLAKE_RAW_SCHEMA:-}
+    SNOWFLAKE_MONITORING_SCHEMA: ${SNOWFLAKE_MONITORING_SCHEMA:-}
+    SNOWFLAKE_STORAGE_INTEGRATION: ${SNOWFLAKE_STORAGE_INTEGRATION:-}
+    SNOWFLAKE_STAGE: ${SNOWFLAKE_STAGE:-}
+    STORAGE_AWS_ROLE_ARN: ${STORAGE_AWS_ROLE_ARN:-}
+    AWS_REGION: ${AWS_REGION:-}
+    S3_BUCKET: ${S3_BUCKET:-}
+    S3_RAW_PREFIX: ${S3_RAW_PREFIX:-}
   volumes:
     - ./dags:/opt/airflow/dags
     - ./scripts:/opt/airflow/scripts
